@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11131b">
+  <meta name="description" content="A weighted grade calculator with editable categories, assignment scores, and a clear plan for passing.">
+  <title>Gradebook · Grade calculator</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="grade-math.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#assignments">Skip to assignments</a>
+  <header class="app-header">
+    <div class="brand"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4h14v16H5zM8 8h8M8 12h3m-3 4h3m3-4 1.5 1.5L19 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Gradebook<span class="brand-subtitle">A little clarity for your next grade.</span></span></div>
+    <div class="header-actions">
+      <span id="save-status" class="save-status">Saved on this device</span>
+      <button class="icon-button" id="theme-toggle" title="Switch to light mode" aria-label="Switch to light mode"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></button>
+      <button class="button secondary" id="popout"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="7" width="14" height="14" rx="2"/><path d="M8 7V3h13v13h-4"/></svg><span>Pop out</span></button>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="page-heading" aria-labelledby="page-title">
+      <div><p class="eyebrow">YOUR GRADE, MADE CLEAR</p><h1 id="page-title">Know where you stand.</h1><p class="lede">Set your weights. Add your assignments. Find your path to passing.</p></div>
+      <div class="target-control"><label for="target">Passing target</label><div class="number-with-unit"><input id="target" type="number" min="0" max="100" step="0.1" inputmode="decimal" value="80" aria-describedby="target-hint"><span>%</span></div><small id="target-hint">Set this to your course requirement.</small></div>
+    </section>
+
+    <section class="summary-grid" aria-label="Grade summary" aria-live="polite" aria-atomic="true">
+      <article class="metric-card"><div class="metric-label">Current grade <span class="tag" id="current-tag">GRADED WORK</span></div><div class="metric-value" id="current-grade">—<span>%</span></div><p class="metric-description" id="current-note">Add your first score to get started.</p><div class="metric-track"><span id="current-progress"></span><i id="current-target-marker"></i></div></article>
+      <article class="metric-card"><div class="metric-label">Projected grade <span class="tag" id="projected-tag">WHAT IF</span></div><div class="metric-value" id="projected-grade">—<span>%</span></div><p class="metric-description" id="projected-note">Add your upcoming assignments to plan ahead.</p><div class="metric-track"><span id="projected-progress"></span><i id="projected-target-marker"></i></div></article>
+      <article class="metric-card needed-card"><div class="metric-label">Needed on remaining work <span class="tag" id="needed-tag">YOUR TARGET</span></div><div class="metric-value" id="needed-grade">—<span>%</span></div><p class="metric-description" id="needed-note">The score you need to finish at your target.</p><span class="needed-footnote" id="needed-footnote">Based on the assignments you enter.</span></article>
+    </section>
+
+    <div id="validation" class="validation" role="alert" hidden></div>
+
+    <div class="workspace-grid">
+      <aside class="sidebar">
+        <section class="panel weights-panel" aria-labelledby="weights-title">
+          <div class="panel-heading"><div><span class="eyebrow">SET UP</span><h2 id="weights-title">Category weights</h2></div><span id="weight-badge" class="weight-badge">100%</span></div>
+          <p class="panel-description">How much each category counts toward your final grade.</p>
+          <div id="weight-bar" class="weight-bar" aria-hidden="true"></div>
+          <div class="category-column-labels"><span>Category</span><span>Weight</span><span></span></div>
+          <div id="category-list"></div>
+          <button id="add-category" class="button text-button"><span aria-hidden="true">+</span> Add category</button>
+          <div class="weight-total-row"><span>Total weight</span><strong id="weight-total">100 / 100%</strong></div>
+          <p id="weight-help" class="help-text">Weights add up to 100%. You’re ready to go.</p>
+          <div class="preset-row"><label for="preset">Quick setup</label><select id="preset"><option value="">Choose a preset…</option value="trauma">Trauma course</option><option value="standard">Tests, homework & quizzes</option><option value="points">Total points (one category)</option></select></div>
+        </section>
+
+        <section class="panel scenario-panel" aria-labelledby="scenario-title">
+          <span class="eyebrow">PLAN AHEAD</span><h2 id="scenario-title">What if I score…</h2>
+          <div class="scenario-score"><div class="number-with-unit"><input id="scenario-number" type="number" min="0" max="100" step="1" inputmode="decimal" value="85" aria-label="Score on upcoming assignments"><span>%</span></div><span>on upcoming work?</span></div>
+          <input id="scenario-range" class="range-input" type="range" min="0" max="100" step="1" value="85" aria-label="Try a score on upcoming assignments">
+          <div class="range-labels"><span>0%</span><span>50%</span><span>100%</span></div>
+          <p class="help-text">Applies the same percentage to every blank score with possible points entered.</p>
+          <div class="range-result"><span>Possible final range</span><strong id="final-range">—</strong></div>
+        </section>
+      </aside>
+
+      <div class="main-column">
+        <section class="panel assignments-panel" id="assignments" aria-labelledby="assignments-title">
+          <div class="assignments-heading"><div><span class="eyebrow">YOUR COURSE</span><h2 id="assignments-title"><input id="course-name" class="course-name-input" type="text" maxlength="100" value="Trauma" aria-label="Course name" placeholder="Course name"></h2></div><div class="course-tools"><button class="button secondary compact" id="import-data">Import</button><button class="button secondary compact" id="export-data">Export</button></div></div>
+          <div class="assignment-toolbar"><div class="tabs" role="group" aria-label="Filter assignments"><button class="tab active" data-filter="all" aria-pressed="true">All <span id="all-count">0</span></button><button class="tab" data-filter="graded" aria-pressed="false">Graded <span id="graded-count">0</span></button><button class="tab" data-filter="upcoming" aria-pressed="false">Upcoming <span id="upcoming-count">0</span></button></div><button class="button primary" id="add-assignment"><span aria-hidden="true">+</span> Add assignment</button></div>
+          <div class="table-scroll"><table class="assignment-table"><thead><tr><th scope="col">Assignment</th><th scope="col">Category</th><th scope="col">Earned</th><th scope="col">Possible</th><th scope="col" class="score-heading">Grade</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody id="assignment-list"></tbody></table></div>
+          <div id="empty-state" class="empty-state" hidden><div class="empty-illustration" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><rect x="14" y="8" width="36" height="48" rx="7"/><path d="M23 22h18M23 32h12M23 42h7"/><circle cx="44" cy="44" r="12"/><path d="M44 38v12m-6-6h12"/></svg></div><h3 id="empty-title">Your next grade starts here.</h3><p id="empty-description">Add an assignment and enter its points.<br>Leave the earned score blank if it’s still ahead.</p><button class="button primary" id="empty-add">Add your first assignment</button><button class="button text-button" id="try-example">Try an example</button></div>
+          <div class="assignment-footer"><p><span class="key-mark">—</span> Blank = upcoming <span class="footer-dot">·</span> 0 = a graded zero</p><button class="button text-button" id="clear-assignments">Clear assignments</button></div>
+        </section>
+
+        <section class="panel breakdown-panel" aria-labelledby="breakdown-title"><div class="panel-heading"><div><span class="eyebrow">THE BIG PICTURE</span><h2 id="breakdown-title">Category breakdown</h2></div><span id="coverage-label" class="secondary-label">No graded categories yet</span></div><div id="category-breakdown" class="category-breakdown"></div><p id="coverage-note" class="help-text">Current grade uses categories with graded work. Projections need points entered in every category with a weight above zero.</p></section>
+
+        <details class="method-panel"><summary>How the math works <span aria-hidden="true">+</span></summary><div class="method-content"><p>Within each category, we divide total earned points by total possible points. Bigger assignments count more because they carry more points. The category percentage is then multiplied by its course weight.</p><p><strong>Current grade</strong> uses only scored assignments and rescales the weights of categories that have grades. A blank earned score is excluded; a zero is included.</p><p><strong>Projected grade</strong> includes all entered assignments. The what-if percentage is applied to each upcoming assignment. Enter all remaining work, including your final exam, for a useful final-course estimate.</p><p><strong>Needed on remaining work</strong> is the same percentage on every upcoming assignment that would meet your passing target. This assumes the weights and points you entered, without dropped scores, grade rounding, or separate minimum-exam requirements.</p><p>Your work saves in this browser. Export a backup to move it to another device. Clearing browser data removes the saved copy.</p></div></details>
+      </div>
+    </div>
+    <footer class="page-footer"><span>Built for a little less grade anxiety.</span><span>Private to this browser · Export anytime</span></footer>
+  </main>
+
+  <input type="file" id="import-file" accept="application/json,.json" hidden>
+  <div id="toast" class="toast" role="status" hidden><span id="toast-message"></span><button id="undo-action" hidden>Undo</button></div>
+  <dialog id="confirm-dialog"><form method="dialog"><h2 id="confirm-title">Replace your assignments?</h2><p id="confirm-message"></p><div class="dialog-actions"><button class="button secondary" value="cancel">Cancel</button><button class="button primary" value="confirm" id="confirm-action">Continue</button></div></form></dialog>
+  <noscript><div class="noscript">Enable JavaScript to use the grade calculator.</div></noscript>
+</body>
+</html>
